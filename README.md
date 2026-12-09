@@ -3,8 +3,5 @@
 
 ![Banner TEncontre](assets/topologiaredes.png)
 
-## Desarrollado para la Universidad Privada del Norte (UPN) — Tesis de Ingeniería de Sistemas Computacionales (2026)
+## Desarrollado para la Universidad Privada del Norte (UPN) — Ingeniería de Sistemas Computacionales (2026)
 
----
-
-## Características principales
