@@ -1,0 +1,184 @@
+SWITCHES
+3 SWITCH RSTP:
+----------------------------------------------------------
+ena
+conf t
+hostname SW-R
+vlan 10
+ name Administracion
+vlan 20
+ name TI
+
+
+int range f0/6-9
+switchport mode trunk
+switchport trunk allowed vlan 10,20
+exit
+
+spanning-tree mode rapid-pvst 
+spanning-tree vlan 1,10,20 priority 4096
+
+int f0/1
+switchport mode trunk
+switchport trunk allowed vlan 10,20
+exit
+
+
+----------------------------------------------------------
+ena
+conf t
+hostname SW-PC
+vlan 10
+ name Administracion
+vlan 20
+ name TI
+
+INTERFACES LAN:
+int f0/2
+switchport mode Access
+switchport Access vlan 10
+switchport port-security 
+switchport port-security maximum 1
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+exit
+
+int f0/3
+switchport mode Access
+switchport Access vlan 20
+switchport port-security 
+switchport port-security maximum 1
+switchport port-security mac-address sticky
+switchport port-security violation shutdown
+exit
+
+
+int range f0/4-7
+switchport mode trunk
+switchport trunk allowed vlan 10,20
+exit
+
+spanning-tree mode rapid-pvst
+
+
+----------------------------------------------------------
+
+
+----------------------------------------------------------
+
+ena
+conf t
+hostname SW-M
+vlan 10
+ name Administracion
+vlan 20
+ name TI
+
+int range f0/4-9
+switchport mode trunk
+switchport trunk allowed vlan 10,20
+exit
+
+spanning-tree mode rapid-pvst 
+spanning-tree vlan 1,10,20 priority 8192
+
+----------------------------------------------------------
+
+ROUTER
+ena
+conf t
+hostname R-LIMA
+
+interface g0/0/0.10
+ encapsulation dot1Q 10
+ ip address 10.10.1.1 255.255.255.192
+
+interface g0/0/0.20
+ encapsulation dot1Q 20
+ ip address 10.10.1.65 255.255.255.192
+
+interface g0/0/0
+no shut
+exit
+
+CONFIGURACIÓN WAN – LIMA
+LIMA → AREQUIPA (S0/1/0)
+interface s0/1/0
+ ip address 172.16.1.1 255.255.255.252
+ no shutdown
+exit
+
+LIMA → CHICLAYO (S0/1/1)
+interface s0/1/1
+ ip address 172.16.1.5 255.255.255.252
+ no shutdown
+exit
+ 
+
+DHCP
+ 
+ip dhcp excluded-address 10.10.1.1 10.10.1.9
+ip dhcp excluded-address 10.10.1.65 10.10.1.69
+ip dhcp excluded-address 10.10.1.129 10.10.1.139
+ip dhcp excluded-address 10.10.1.193 10.10.1.199
+
+ip dhcp excluded-address 10.10.2.1 10.10.2.9
+ip dhcp excluded-address 10.10.2.65 10.10.2.69
+ip dhcp excluded-address 10.10.2.129 10.10.2.139
+
+ip dhcp excluded-address 10.10.3.1 10.10.3.9
+ip dhcp excluded-address 10.10.3.65 10.10.3.69
+ip dhcp excluded-address 10.10.3.129 10.10.3.139
+
+LIMA
+ip dhcp pool VLAN10
+ network 10.10.1.0 255.255.255.192
+ default-router 10.10.1.1
+ dns-server 10.10.1.141
+ip dhcp pool VLAN20
+ network 10.10.1.64 255.255.255.192
+ default-router 10.10.1.65
+ dns-server 10.10.1.141
+ip dhcp pool VLAN150
+ network 10.10.1.192 255.255.255.192
+ default-router 10.10.1.193
+ dns-server 10.10.1.141
+
+exit
+
+AREQUIPA
+
+ip dhcp pool AQP_VLAN10
+network 10.10.2.0 255.255.255.192
+default-router 10.10.2.254
+dns-server 10.10.1.141
+
+ip dhcp pool AQP_VLAN20
+network 10.10.2.64 255.255.255.192
+default-router 10.10.2.126
+dns-server 10.10.1.141
+exit
+
+CHICLAYO
+
+ip dhcp pool CHI_VLAN10
+network 10.10.3.0 255.255.255.192
+default-router 10.10.3.1
+dns-server 10.10.1.141
+
+ip dhcp pool CHI_VLAN20
+network 10.10.3.64 255.255.255.192
+default-router 10.10.3.65
+dns-server 10.10.1.141
+
+exit
+
+
+===================================================
+router ospf 1					
+ router-id 1.1.1.1
+ network 10.10.1.0 0.0.0.255 area 0     	
+ network 172.16.1.0 0.0.0.3 area 0      
+ network 172.16.1.4 0.0.0.3 area 0    
+=================================================== 
+

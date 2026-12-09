@@ -1,0 +1,191 @@
+SWITCH:
+enable
+configure terminal
+
+hostname SW-ARE
+
+vlan 10
+ name Administracion
+vlan 20
+ name Ventas
+exit
+
+INTERFACES LAN:
+interface fastEthernet 0/2
+ switchport mode access
+ switchport access vlan 10
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+exit
+
+interface fastEthernet 0/3
+ switchport mode access
+ switchport access vlan 20
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+exit
+
+interface fastEthernet 0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+
+interface fastEthernet 0/4
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+
+
+router WAN (MEDIO)
+----------------------------------------------------
+enable
+configure terminal
+
+hostname R-ARE
+
+int g0/0/0
+ip address 192.168.10.1 255.255.255.252
+no sh
+exit
+
+int g0/0/1
+ip address 192.168.10.5 255.255.255.252
+no sh
+exit
+
+
+CONFIGURACION WAN
+
+AREQUIPA → LIMA (S0/1/0)
+interface s0/1/0
+ ip address 172.16.1.2 255.255.255.252
+ no shutdown
+exit
+
+AREQUIPA → CHICLAYO (S0/1/1)
+
+interface s0/1/1
+ ip address 172.16.1.9 255.255.255.252
+ no shutdown
+exit
+
+----------------------------------------------------
+ROUTER ARRIBA ACTRIVO:
+
+Configurtacion entreRouter
+
+ena
+conf t
+int g0/0/1
+ip ad
+ip address 192.168.10.2 255.255.255.252
+no shUT
+exit
+
+
+configuración LAN
+int g0/0/0.10
+encapsulation dot1Q 10
+ip address 10.10.2.2 255.255.255.192
+ip helper-address 10.10.1.1
+
+standby 10 ip 10.10.2.254
+standby 10 priority 110
+standby 10 preempt 
+
+exit
+
+
+
+int g0/0/0.20
+encapsulation dot1Q 20
+ip address 10.10.2.66 255.255.255.192
+ip helper-address 10.10.1.1
+
+standby 20 ip 10.10.2.126
+standby 20 priority 100
+standby 20 preempt 
+
+exit
+
+int g0/0/0
+no sh
+exit
+
+----------------------------------------------------
+ROUTER ABAJO STANDBY
+
+ena
+conf t
+int g0/0/1
+ip address 192.168.10.6 255.255.255.252
+no sh
+exit
+
+int g0/0/0.10
+encapsulation dot1Q 10
+ip address 10.10.2.3 255.255.255.192
+ip helper-address 10.10.1.1
+
+standby 10 ip 10.10.2.254
+
+standby 10 priority 100
+standby 10 preempt 
+exit
+
+int g0/0/0.20
+encapsulation dot1Q 20
+ip address 10.10.2.67 255.255.255.192
+ip helper-address 10.10.1.1
+
+standby 20 ip 10.10.2.126
+standby 20 priority 110
+standby 20 preempt 
+
+exit
+
+int g0/0/0
+no sh
+
+exit
+
+==================================================
+arriba ACTIVO
+router ospf 1
+ router-id 4.4.4.4
+ network 192.168.10.0 0.0.0.3 area 0
+ network 192.168.10.4 0.0.0.3 area 0
+ network 10.10.2.0 0.0.0.63 area 0
+ network 10.10.2.64 0.0.0.63 area 0
+exit
+==================================================
+
+
+==================================================
+abajo STANDBY
+router ospf 1
+ router-id 5.5.5.5
+ network 192.168.10.4 0.0.0.3 area 0
+ network 10.10.2.0 0.0.0.63 area 0
+ network 10.10.2.64 0.0.0.63 area 0
+exit
+==================================================
+
+
+==================================================
+MEDIO AREQUIPA
+router ospf 1
+ router-id 2.2.2.2
+ network 172.16.1.0 0.0.0.3 area 0
+ network 172.16.1.8 0.0.0.3 area 0
+ network 192.168.10.0 0.0.0.3 area 0
+ network 192.168.10.4 0.0.0.3 area 0
+ network 10.10.2.0 0.0.0.63 area 0
+ network 10.10.2.64 0.0.0.63 area 0
+exit
+==================================================
+

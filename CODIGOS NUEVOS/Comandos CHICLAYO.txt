@@ -1,0 +1,84 @@
+enable
+configure terminal
+
+hostname SW-CHI
+vlan 10
+ name Administracion
+vlan 20
+ name TI
+exit
+
+INTERFACES LAN:
+interface fastEthernet 0/2
+ switchport mode access
+ switchport access vlan 10
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+exit
+
+interface fastEthernet 0/3
+ switchport mode access
+ switchport access vlan 20
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+exit
+
+interface fastEthernet 0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+
+
+router
+
+enable
+configure terminal
+
+hostname R-CHI
+
+interface gigabitEthernet 0/0/0.10
+ encapsulation dot1Q 10
+ ip address 10.10.3.1 255.255.255.192
+ ip helper-address 10.10.1.1
+exit
+
+interface gigabitEthernet 0/0/0.20
+ encapsulation dot1Q 20
+ ip address 10.10.3.65 255.255.255.192
+ip helper-address 10.10.1.1
+exit
+
+interface gigabitEthernet 0/0/0
+ no shutdown
+exit
+
+
+CONFIGURACION WAN
+
+CHICLAYO → AREQUIPA (S0/1/0)
+interface s0/1/0
+ ip address 172.16.1.10 255.255.255.252
+ no shutdown
+exit
+
+CHICLAYO → LIMA (S0/1/1)
+
+interface s0/1/1
+ ip address 172.16.1.6 255.255.255.252
+ no shutdown
+exit
+
+===================================================
+router ospf 1
+ router-id 3.3.3.3
+ network 10.10.3.0 0.0.0.255 area 0
+ network 172.16.1.8 0.0.0.3 area 0
+ network 172.16.1.4 0.0.0.3 area 0
+===================================================
+
+GUARDAR CONFI:
+do wr
